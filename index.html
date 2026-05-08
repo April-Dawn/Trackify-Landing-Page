@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trackify — Academic Progress Tracker</title>
+  <meta name="description" content="Trackify is a React Native academic productivity app for students and professors, built with Expo Snack." />
+  <style>
+    :root {
+      --bg: #f5f7ff;
+      --surface: #ffffff;
+      --surface-soft: #eef3ff;
+      --primary: #2563eb;
+      --primary-dark: #1e3a8a;
+      --primary-soft: #dbeafe;
+      --accent: #7c3aed;
+      --success: #16a34a;
+      --warning: #f59e0b;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #dbe4f0;
+      --shadow: 0 24px 70px rgba(37, 99, 235, 0.16);
+      --shadow-soft: 0 16px 45px rgba(15, 23, 42, 0.08);
+      --radius-lg: 32px;
+      --radius-md: 22px;
+      --radius-sm: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.18), transparent 35%),
+        radial-gradient(circle at top right, rgba(124, 58, 237, 0.14), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .container {
+      width: min(1160px, calc(100% - 40px));
+      margin: 0 auto;
+    }
+
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(18px);
+      background: rgba(245, 247, 255, 0.78);
+      border-bottom: 1px solid rgba(219, 228, 240, 0.75);
+    }
+
+    .nav-inner {
+      height: 78px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+    }
+
+    .brand-logo {
+      width: 46px;
+      height: 46px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(37, 99, 235, 0.28);
+      font-size: 24px;
+    }
+
+    .brand-text span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .brand-text strong {
+      display: block;
+      font-size: 22px;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      color: #3f4b5f;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-cta {
+      padding: 12px 18px;
+      border-radius: 999px;
+      background: var(--text);
+      color: #fff;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero {
+      padding: 78px 0 48px;
+      position: relative;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      align-items: center;
+      gap: 54px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 14px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.82);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--primary-dark);
+      text-transform: uppercase;
+      box-shadow: var(--shadow-soft);
+    }
+
+    h1 {
+      margin-top: 22px;
+      font-size: clamp(44px, 7vw, 82px);
+      line-height: 0.95;
+      letter-spacing: -0.075em;
+      color: var(--text);
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .hero-copy {
+      margin-top: 24px;
+      max-width: 620px;
+      color: #4b5563;
+      font-size: 18px;
+      line-height: 1.85;
+    }
+
+    .hero-actions {
+      margin-top: 34px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 54px;
+      padding: 0 22px;
+      border-radius: 17px;
+      font-weight: 900;
+      border: 1px solid transparent;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 18px 42px rgba(37, 99, 235, 0.26);
+    }
+
+    .btn-secondary {
+      color: var(--primary-dark);
+      background: rgba(255, 255, 255, 0.78);
+      border-color: var(--border);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .hero-meta {
+      margin-top: 28px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 600px;
+    }
+
+    .meta-card {
+      padding: 16px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .meta-card strong {
+      display: block;
+      font-size: 20px;
+      line-height: 1;
+      color: var(--primary-dark);
+    }
+
+    .meta-card span {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .phone-stage {
+      position: relative;
+      min-height: 650px;
+      display: grid;
+      place-items: center;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 999px;
+      filter: blur(0.2px);
+    }
+
+    .orb.one {
+      width: 290px;
+      height: 290px;
+      background: rgba(37, 99, 235, 0.12);
+      top: 32px;
+      right: 36px;
+    }
+
+    .orb.two {
+      width: 220px;
+      height: 220px;
+      background: rgba(124, 58, 237, 0.12);
+      bottom: 70px;
+      left: 14px;
+    }
+
+    .phone {
+      position: relative;
+      width: min(350px, 84vw);
+      min-height: 620px;
+      border-radius: 44px;
+      background: #0f172a;
+      padding: 12px;
+      box-shadow: 0 40px 90px rgba(15, 23, 42, 0.28);
+      transform: rotate(2deg);
+    }
+
+    .phone::before {
+      content: "";
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 98px;
+      height: 26px;
+      border-radius: 999px;
+      background: #0b1020;
+      z-index: 2;
+    }
+
+    .phone-screen {
+      min-height: 596px;
+      border-radius: 35px;
+      background: linear-gradient(180deg, #f8fbff, #eef3ff);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .screen-header {
+      padding: 54px 22px 20px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+    }
+
+    .screen-header small {
+      font-size: 11px;
+      opacity: 0.85;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+    }
+
+    .screen-header h3 {
+      margin-top: 6px;
+      font-size: 24px;
+      letter-spacing: -0.04em;
+    }
+
+    .screen-body {
+      padding: 18px;
+    }
+
+    .screen-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 30px rgba(37, 99, 235, 0.08);
+    }
+
+    .screen-card-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .screen-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+      font-size: 22px;
+    }
+
+    .screen-card h4 {
+      font-size: 15px;
+      margin-bottom: 2px;
+    }
+
+    .screen-card p {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .progress {
+      margin-top: 14px;
+      height: 10px;
+      border-radius: 999px;
+      background: #e5e7eb;
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      width: 76%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+    }
+
+    .section {
+      padding: 76px 0;
+    }
+
+    .section-head {
+      max-width: 760px;
+      margin: 0 auto 34px;
+      text-align: center;
+    }
+
+    .section-kicker {
+      color: var(--primary);
+      font-weight: 950;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 12px;
+    }
+
+    .section-title {
+      margin-top: 10px;
+      font-size: clamp(32px, 4.2vw, 52px);
+      line-height: 1.05;
+      letter-spacing: -0.055em;
+    }
+
+    .section-desc {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .step-card,
+    .feature-card,
+    .team-card,
+    .note-card,
+    .overview-card {
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .step-number {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-weight: 950;
+      margin-bottom: 18px;
+    }
+
+    .step-card h3,
+    .feature-card h3,
+    .team-card h3,
+    .note-card h3 {
+      font-size: 18px;
+      margin-bottom: 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .step-card p,
+    .feature-card p,
+    .team-card p,
+    .note-card p {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 650;
+    }
+
+    .showcase {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .shot-card {
+      background: #0f172a;
+      border-radius: 28px;
+      padding: 10px;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.25s ease;
+    }
+
+    .shot-card:hover {
+      transform: translateY(-8px);
+    }
+
+    .shot-inner {
+      min-height: 420px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #f8fbff, #e9f0ff);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .shot-top {
+      padding: 24px 18px 18px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+    }
+
+    .shot-top small {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+    }
+
+    .shot-top h3 {
+      margin-top: 4px;
+      font-size: 21px;
+      letter-spacing: -0.04em;
+    }
+
+    .shot-content {
+      padding: 16px;
+      flex: 1;
+      display: grid;
+      align-content: start;
+      gap: 12px;
+    }
+
+    .mini-item {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .mini-item strong {
+      display: block;
+      font-size: 13px;
+    }
+
+    .mini-item span {
+      display: block;
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 3px;
+      font-weight: 700;
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 18px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      background: var(--primary-soft);
+      margin-bottom: 16px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .overview-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .overview-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-weight: 900;
+    }
+
+    .overview-row:last-child {
+      border-bottom: none;
+    }
+
+    .overview-row span {
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .team {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 20px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      color: #fff;
+      font-size: 22px;
+      font-weight: 950;
+      margin-bottom: 16px;
+    }
+
+    .notes {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .cta {
+      padding: 84px 0;
+    }
+
+    .cta-card {
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      padding: 58px 24px;
+      border-radius: 38px;
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--accent));
+      color: #fff;
+      box-shadow: var(--shadow);
+    }
+
+    .cta-card::before,
+    .cta-card::after {
+      content: "";
+      position: absolute;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.11);
+    }
+
+    .cta-card::before {
+      width: 240px;
+      height: 240px;
+      top: -90px;
+      left: -80px;
+    }
+
+    .cta-card::after {
+      width: 280px;
+      height: 280px;
+      bottom: -120px;
+      right: -90px;
+    }
+
+    .cta-card h2 {
+      position: relative;
+      font-size: clamp(34px, 5vw, 60px);
+      line-height: 1.05;
+      letter-spacing: -0.06em;
+      margin-bottom: 16px;
+    }
+
+    .cta-card p {
+      position: relative;
+      max-width: 640px;
+      margin: 0 auto 28px;
+      color: rgba(255, 255, 255, 0.82);
+      font-size: 17px;
+    }
+
+    .cta-actions {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .cta .btn-secondary {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.24);
+    }
+
+    footer {
+      padding: 26px 0 38px;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 750;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .nav-links {
+        display: none;
+      }
+
+      .hero-grid,
+      .overview-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .phone-stage {
+        min-height: 600px;
+      }
+
+      .steps,
+      .showcase,
+      .features,
+      .team {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        width: min(100% - 28px, 1160px);
+      }
+
+      .hero {
+        padding-top: 42px;
+      }
+
+      .hero-meta,
+      .steps,
+      .showcase,
+      .features,
+      .team,
+      .notes {
+        grid-template-columns: 1fr;
+      }
+
+      .phone-stage {
+        min-height: 560px;
+      }
+
+      .phone {
+        min-height: 560px;
+      }
+
+      .phone-screen {
+        min-height: 536px;
+      }
+
+      .shot-inner {
+        min-height: 350px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <nav class="nav">
+    <div class="container nav-inner">
+      <a href="#top" class="brand" aria-label="Trackify home">
+        <div class="brand-logo">T</div>
+        <div class="brand-text">
+          <span>Academic App</span>
+          <strong>Trackify</strong>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <a href="#how">How it works</a>
+        <a href="#screens">Screens</a>
+        <a href="#features">Features</a>
+        <a href="#team">Team</a>
+        <a class="nav-cta" href="https://snack.expo.dev/@enemenzo07/trackify-beta-1_0a-" target="_blank" rel="noreferrer">Open Snack</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">Beta 1.0a · React Native App</div>
+          <h1>Track school tasks with <span class="gradient-text">clarity.</span></h1>
+          <p class="hero-copy">
+            Trackify is an academic progress app for students and professors. It helps organize courses, tasks, reminders, challenges, submissions, and progress in one clean mobile workspace.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="https://snack.expo.dev/@enemenzo07/trackify-beta-1_0a-" target="_blank" rel="noreferrer">Open Beta Snack →</a>
+            <a class="btn btn-secondary" href="https://snack.expo.dev/@yan_19/trackify" target="_blank" rel="noreferrer">View Original Version</a>
+          </div>
+
+          <div class="hero-meta" aria-label="App overview">
+            <div class="meta-card">
+              <strong>Expo</strong>
+              <span>Mobile Preview</span>
+            </div>
+            <div class="meta-card">
+              <strong>2 Roles</strong>
+              <span>Student & Professor</span>
+            </div>
+            <div class="meta-card">
+              <strong>Beta</strong>
+              <span>Version 1.0a</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="phone-stage" aria-label="Trackify mobile preview illustration">
+          <div class="orb one"></div>
+          <div class="orb two"></div>
+          <div class="phone">
+            <div class="phone-screen">
+              <div class="screen-header">
+                <small>WELCOME BACK</small>
+                <h3>Academic Dashboard</h3>
+              </div>
+              <div class="screen-body">
+                <div class="screen-card">
+                  <div class="screen-card-row">
+                    <div>
+                      <h4>ITEPE22 Task Progress</h4>
+                      <p>Course workbook · 76% complete</p>
+                    </div>
+                    <div class="screen-icon">📘</div>
+                  </div>
+                  <div class="progress"><span></span></div>
+                </div>
+
+                <div class="screen-card">
+                  <div class="screen-card-row">
+                    <div>
+                      <h4>Pending Challenge</h4>
+                      <p>Timed quiz · Professor review required</p>
+                    </div>
+                    <div class="screen-icon">⏱️</div>
+                  </div>
+                </div>
+
+                <div class="screen-card">
+                  <div class="screen-card-row">
+                    <div>
+                      <h4>Enrollment Status</h4>
+                      <p>Approved · Mobile Development 2</p>
+                    </div>
+                    <div class="screen-icon">✅</div>
+                  </div>
+                </div>
+
+                <div class="screen-card">
+                  <div class="screen-card-row">
+                    <div>
+                      <h4>Professor Review</h4>
+                      <p>Submissions organized by course</p>
+                    </div>
+                    <div class="screen-icon">👨‍🏫</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">How it works</div>
+          <h2 class="section-title">Built for a smooth academic workflow.</h2>
+          <p class="section-desc">Students enroll, professors approve, activities unlock, and submitted work can be reviewed with clear progress tracking.</p>
+        </div>
+
+        <div class="steps">
+          <div class="step-card">
+            <div class="step-number">01</div>
+            <h3>Open in Expo Go</h3>
+            <p>Run Trackify through Expo Snack and preview the mobile app instantly.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">02</div>
+            <h3>Log in by role</h3>
+            <p>Students and professors enter the app through role-based demo accounts.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">03</div>
+            <h3>Enroll in courses</h3>
+            <p>Students request enrollment using grade level, section, and current course details.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-number">04</div>
+            <h3>Complete activities</h3>
+            <p>Approved students can answer workbook tasks and timed challenges.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="screens">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">App Screens</div>
+          <h2 class="section-title">A clear view of Trackify in action.</h2>
+          <p class="section-desc">Replace these preview cards with your real screenshots after exporting from Expo Snack.</p>
+        </div>
+
+        <div class="showcase">
+          <div class="shot-card">
+            <div class="shot-inner">
+              <div class="shot-top"><small>SCREEN 01</small><h3>Login</h3></div>
+              <div class="shot-content">
+                <div class="mini-item"><strong>Student Demo</strong><span>demo@classroomify.com</span></div>
+                <div class="mini-item"><strong>Professor Demo</strong><span>professor@trackify.app</span></div>
+                <div class="mini-item"><strong>Beta Label</strong><span>Trackify Beta 1.0a</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="shot-card">
+            <div class="shot-inner">
+              <div class="shot-top"><small>SCREEN 02</small><h3>Student Home</h3></div>
+              <div class="shot-content">
+                <div class="mini-item"><strong>Progress</strong><span>XP and achievement tracking</span></div>
+                <div class="mini-item"><strong>Reminders</strong><span>Academic deadlines</span></div>
+                <div class="mini-item"><strong>Course Access</strong><span>Approved subjects only</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="shot-card">
+            <div class="shot-inner">
+              <div class="shot-top"><small>SCREEN 03</small><h3>Professor</h3></div>
+              <div class="shot-content">
+                <div class="mini-item"><strong>Welcome Message</strong><span>Professor dashboard greeting</span></div>
+                <div class="mini-item"><strong>Course Manager</strong><span>Add subjects and activities</span></div>
+                <div class="mini-item"><strong>Review Center</strong><span>Approve submissions</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="shot-card">
+            <div class="shot-inner">
+              <div class="shot-top"><small>SCREEN 04</small><h3>Challenges</h3></div>
+              <div class="shot-content">
+                <div class="mini-item"><strong>Timed Quiz</strong><span>Timer starts while answering</span></div>
+                <div class="mini-item"><strong>Workbook Flow</strong><span>Task directory style</span></div>
+                <div class="mini-item"><strong>Submit Work</strong><span>Review by professor</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Features</div>
+          <h2 class="section-title">Everything needed for school productivity.</h2>
+          <p class="section-desc">Trackify keeps the original academic organizer concept while expanding it with professor-side course and activity control.</p>
+        </div>
+
+        <div class="features">
+          <div class="feature-card">
+            <div class="feature-icon">👨‍🏫</div>
+            <h3>Professor Side</h3>
+            <p>Professors can add courses, create course-based tasks and challenges, and review student submissions.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">🎓</div>
+            <h3>Student Enrollment</h3>
+            <p>Students submit grade level, section, and course details, then wait for professor approval.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">📚</div>
+            <h3>Workbook Tasks</h3>
+            <p>Tasks feel like a real workbook or quiz directory where students complete and submit answers.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">⏱️</div>
+            <h3>Timed Challenges</h3>
+            <p>Students answer challenges with a timer for a more interactive academic activity flow.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">🏆</div>
+            <h3>Progress & Achievements</h3>
+            <p>Approved submissions can grant XP and update student progress, with horizontal achievements.</p>
+          </div>
+
+          <div class="feature-card">
+            <div class="feature-icon">🔐</div>
+            <h3>Role-Based Access</h3>
+            <p>Students and professors see different screens and tools based on their login role.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="overview">
+      <div class="container overview-grid">
+        <div class="overview-card">
+          <div class="section-kicker">App Overview</div>
+          <h2 class="section-title" style="text-align:left;font-size:42px;">Beta 1.0a details</h2>
+          <p class="section-desc" style="text-align:left;">This version keeps the original Trackify concept and adds course-based academic workflows for students and professors.</p>
+        </div>
+
+        <div class="overview-card overview-list">
+          <div class="overview-row"><span>Platform</span><strong>React Native + Expo Snack</strong></div>
+          <div class="overview-row"><span>Status</span><strong>Beta 1.0a</strong></div>
+          <div class="overview-row"><span>Student Access</span><strong>Enrollment Approval</strong></div>
+          <div class="overview-row"><span>Professor Access</span><strong>Course & Review Tools</strong></div>
+          <div class="overview-row"><span>Supported Preview</span><strong>Expo Go / Web</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="team">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Developers</div>
+          <h2 class="section-title">Meet the Trackify team.</h2>
+          <p class="section-desc">Update the names below based on your final group members.</p>
+        </div>
+
+        <div class="team">
+          <div class="team-card"><div class="avatar">A</div><h3>April Dawn Enemenzo</h3><p>Developer · UI and app functionality</p></div>
+          <div class="team-card"><div class="avatar">B</div><h3>Benj Emmanuel Villacampa</h3><p>Developer · academic workflow</p></div>
+          <div class="team-card"><div class="avatar">K</div><h3>Ken Ryan Panie</h3><p>Developer · testing and documentation</p></div>
+          <div class="team-card"><div class="avatar">F</div><h3>Bryan Fallaria</h3><p>Developer · app structure support</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <div class="section-kicker">Tips & Notes</div>
+          <h2 class="section-title">Before running the app.</h2>
+        </div>
+
+        <div class="notes">
+          <div class="note-card"><h3>Use Expo Go</h3><p>Open the Snack link, scan the QR code, and test the app on a mobile device.</p></div>
+          <div class="note-card"><h3>Use demo accounts</h3><p>Try both student and professor accounts to verify the role-based workflow.</p></div>
+          <div class="note-card"><h3>Check course approval</h3><p>Students must be approved before course-based tasks and challenges unlock.</p></div>
+          <div class="note-card"><h3>Keep the original version</h3><p>Use the original Snack link for comparison and the beta link for the updated submission.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta">
+      <div class="container">
+        <div class="cta-card">
+          <h2>Ready to manage your academic progress?</h2>
+          <p>Open Trackify Beta 1.0a and test the complete student-professor course workflow in Expo Snack.</p>
+          <div class="cta-actions">
+            <a class="btn btn-primary" style="background:#fff;color:var(--primary-dark);" href="https://snack.expo.dev/@enemenzo07/trackify-beta-1_0a-" target="_blank" rel="noreferrer">Open Beta Snack</a>
+            <a class="btn btn-secondary" href="https://snack.expo.dev/@yan_19/trackify" target="_blank" rel="noreferrer">Compare Original</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      Made for Trackify Beta 1.0a · Built with React Native and Expo Snack
+    </div>
+  </footer>
+</body>
+</html>
